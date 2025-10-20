@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fotózás Időzítő</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        .timer-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .kid-info {
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .kid-name {
+            font-size: clamp(3rem, 8vw, 8rem);
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            color: #fff;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 3px 3px 6px rgba(0,0,0,0.3), 0 0 20px rgba(255,255,255,0.5); }
+            to { text-shadow: 3px 3px 6px rgba(0,0,0,0.3), 0 0 30px rgba(255,255,255,0.8); }
+        }
+
+        .kid-group {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            margin-bottom: 15px;
+            color: #ffeaa7;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .kid-notes {
+            font-size: clamp(1rem, 3vw, 2rem);
+            color: #fab1a0;
+            font-style: italic;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            min-height: 1.2em;
+        }
+
+        .timer-display {
+            font-size: clamp(4rem, 12vw, 10rem);
+            font-weight: bold;
+            margin: 40px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            font-family: 'Courier New', monospace;
+            border: 8px solid rgba(255,255,255,0.8);
+            border-radius: 50%;
+            width: clamp(300px, 40vw, 500px);
+            height: clamp(300px, 40vw, 500px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            position: relative;
+        }
+
+        .timer-text {
+            position: relative;
+            z-index: 2;
+            color: #ffffff;
+            font-weight: 900;
+        }
+
+        @keyframes rotate {
+            to { transform: rotate(360deg); }
+        }
+
+        .timer-finished {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            animation: pulse 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        .timer-warning {
+            background: linear-gradient(135deg, #feca57, #ff9ff3);
+            animation: shake 0.3s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .start-button {
+            font-size: clamp(1.5rem, 4vw, 3rem);
+            padding: 20px 50px;
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            margin-top: 30px;
+        }
+
+        .start-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .start-button:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .back-button {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            font-size: 1.5rem;
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .back-button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff6b6b;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="timer-container">
+        <button class="back-button" onclick="goBack()">← Vissza</button>
+        
+        <div class="kid-info">
+            <div class="kid-name" id="kid-name">Gyerek neve</div>
+            <div class="kid-group" id="kid-group">🌈 Csoport</div>
+            <div class="kid-notes" id="kid-notes">📝</div>
+        </div>
+
+        <div class="timer-display" id="timer-display">
+            <div class="timer-text" id="timer-text">3:00</div>
+        </div>
+
+        <button class="start-button" id="start-button" onclick="startTimer()">
+            🎬 Start Fotózás! 📸
+        </button>
+    </div>
+
+    <script>
+        let timeLeft = 180; // 3 minutes in seconds
+        let timerInterval = null;
+        let isRunning = false;
+
+        function loadKidData() {
+            const kidData = JSON.parse(localStorage.getItem('currentKid'));
+            if (!kidData) {
+                alert('Nincs kiválasztott gyerek!');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('kid-name').textContent = kidData.name;
+            document.getElementById('kid-group').textContent = kidData.group;
+            document.getElementById('kid-notes').textContent = kidData.notes || '';
+            
+            // Hide notes section if empty
+            const notesElement = document.getElementById('kid-notes');
+            if (!kidData.notes) {
+                notesElement.style.display = 'none';
+            }
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            const timerText = document.getElementById('timer-text');
+            const timerDisplay = document.getElementById('timer-display');
+            
+            timerText.textContent = formatTime(timeLeft);
+            
+            // Change colors based on time left
+            if (timeLeft <= 0) {
+                timerDisplay.className = 'timer-display timer-finished';
+                timerText.textContent = '🎉 KÉSZ! 🎉';
+            } else if (timeLeft <= 30) {
+                timerDisplay.className = 'timer-display timer-warning';
+            } else {
+                timerDisplay.className = 'timer-display';
+            }
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            
+            isRunning = true;
+            document.getElementById('start-button').classList.add('hidden');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishSession();
+                }
+            }, 1000);
+        }
+
+        function finishSession() {
+            // Create confetti effect
+            createConfetti();
+            
+            // Play completion sound (if needed)
+            // const audio = new Audio('success.mp3');
+            // audio.play().catch(e => console.log('No audio file'));
+            
+            // Auto-redirect after 3 seconds
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 3000);
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        function goBack() {
+            if (isRunning && !confirm('Biztosan megszakítod a fotózást?')) {
+                return;
+            }
+            window.location.href = 'index.html';
+        }
+
+        // Initialize
+        loadKidData();
+        updateTimerDisplay();
+
+        // Prevent accidental page refresh during timer
+        window.addEventListener('beforeunload', (e) => {
+            if (isRunning) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+</body>
+</html>
